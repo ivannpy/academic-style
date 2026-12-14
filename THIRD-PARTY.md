@@ -5,7 +5,11 @@
 - **Newsreader** by Production Type. SIL Open Font License 1.1, see `OFL-Newsreader.txt`.
 - **Source Sans 3** by Adobe. SIL Open Font License 1.1, see `OFL-SourceSans3.txt`.
 
-Files are the variable WOFF2 subsets (Latin and Latin Extended) published by Fontsource.
+- **STIX Two Math** by the STI Pub Companies. SIL Open Font License 1.1, see `OFL-STIXTwoMath.txt`.
+
+Newsreader and Source Sans 3 are the variable WOFF2 subsets (Latin and Latin
+Extended) published by Fontsource; STIX Two Math is Fontsource's Latin subset,
+which keeps the OpenType MATH table.
 
 ## Icons (static/academic-style/icons.svg)
 

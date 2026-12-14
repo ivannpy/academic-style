@@ -731,11 +731,21 @@ cite { font-style: italic; }
 
 .as-figure {
   margin: 2rem 0;
-  img { display: block; width: 100%; border-radius: 4px; }
+  img, video { display: block; width: 100%; border-radius: 4px; }
   figcaption {
     margin-top: 0.6rem;
     font-size: 0.92rem;
     color: var(--as-muted);
+  }
+}
+
+// Several images side by side; they stack on narrow screens.
+.as-figure--multi .as-figure__media {
+  display: grid;
+  gap: 0.75rem;
+  @media (min-width: $bp-sm) {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
   }
 }
 .as-figure--wide { @media (min-width: $bp-lg) { margin-inline: -4rem; } }
@@ -758,6 +768,147 @@ cite { font-style: italic; }
 }
 
 .as-notfound { > * { max-width: 40rem; } p + p { margin-top: 1rem; } }
+
+// ---------------------------------------------------------------- formulas (MathML)
+// `mathcore` turns LaTeX into MathML after `zola build`; the browser draws it.
+// STIX Two Math is only downloaded on pages that contain a formula.
+
+@font-face {
+  font-family: "STIX Two Math";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: local("STIX Two Math"), local("STIXTwoMath-Regular"),
+       url("academic-style/fonts/stix-two-math.woff2") format("woff2");
+}
+
+math {
+  font-family: "STIX Two Math", math;
+  font-size: 1.08em;
+}
+
+math[display="block"] {
+  display: block math;
+  margin: 1.25rem 0;
+}
+
+// Display formulas scroll sideways instead of overflowing on small screens.
+.as-math {
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.15rem;
+  math[display="block"] { margin: 0; }
+}
+
+// LaTeX not yet converted (mathcore did not run): show it as code.
+.as-math-tex {
+  font-family: var(--as-mono);
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  background: var(--as-soft);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+}
+
+mtd { padding: 0.15em 0.4em; }
+mtd:first-child { padding-left: 0; }
+mtd:last-child { padding-right: 0; }
+
+// ---------------------------------------------------------------- paper / project pages
+
+.as-header--paper .as-header__inner {
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 1rem 0;
+}
+
+.as-footer--paper .as-footer__inner { justify-content: center; text-align: center; }
+
+.as-paper__header {
+  text-align: center;
+  > * { margin-inline: auto; }
+}
+
+.as-paper__title {
+  max-width: 48rem;
+  font-size: 2.1rem;
+  font-weight: 450;
+  line-height: 1.15;
+  text-wrap: balance;
+  @media (min-width: $bp-md) { font-size: 2.75rem; }
+}
+
+.as-paper__authors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 1.1rem;
+  max-width: 46rem;
+  margin-top: 1.25rem;
+  font-size: 1.12rem;
+  a { color: var(--as-accent); text-decoration-color: transparent; }
+  a:hover { text-decoration-color: currentColor; }
+  .as-me { font-weight: 600; }
+  sup { font-size: 0.7em; margin-left: 0.1em; color: var(--as-muted); }
+}
+
+.as-paper__affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem 1.1rem;
+  max-width: 46rem;
+  margin-top: 0.5rem;
+  color: var(--as-muted);
+  font-size: 0.98rem;
+  sup { font-size: 0.7em; margin-right: 0.15em; }
+}
+
+.as-paper__star {
+  margin-top: 0.35rem;
+  color: var(--as-muted);
+  font-size: 0.9rem;
+  sup { margin-right: 0.1em; }
+}
+
+.as-paper__venue {
+  margin-top: 0.9rem;
+  font-family: var(--as-serif);
+  font-size: 1.15rem;
+  font-style: italic;
+  a { color: inherit; }
+}
+
+// Links as buttons, centred under the venue.
+.as-links--buttons {
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+  font-size: 0.95rem;
+  a {
+    padding: 0.4rem 0.95rem 0.4rem 0.8rem;
+    border: 1px solid var(--as-tint-rule);
+    border-radius: 999px;
+    background: var(--as-paper);
+    color: var(--as-ink);
+    &:hover { border-color: var(--as-accent); color: var(--as-accent); }
+    &:hover span { text-decoration: none; }
+  }
+  .as-icon { opacity: 1; color: var(--as-accent); }
+}
+
+.as-paper__body {
+  > * { max-width: 44rem; margin-inline: auto; }
+  .as-paper__teaser { max-width: 52rem; margin-top: 0; }
+  .as-paper__teaser figcaption { text-align: center; }
+  .as-cite { margin-inline: auto; }
+}
+
+.as-paper__content {
+  // section headings sit a little apart, like in a paper
+  h2 { margin-top: 2.75rem; }
+}
 
 // ---------------------------------------------------------------- footer
 

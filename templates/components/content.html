@@ -7,6 +7,16 @@
     shown and marked with its language.
 -#}
 
+{#- URL of an image or video set in front matter: a full URL as is; a bare
+    file name ("teaser.png") is a file next to the page (page bundle); any
+    other path ("img/x.png") is a file inside static/. -#}
+{% component as.img_url(item, src: string) -%}
+{%- if src is starting_with(pat="http") -%}{{ src }}
+{%- elif "/" not in src -%}{{ item.permalink }}{{ src }}
+{%- else -%}{{ get_url(path=src) }}
+{%- endif -%}
+{%- endcomponent as.img_url %}
+
 {#- A link target that can differ per language:
     url = "/cv.pdf"                              same for every language
     url = { en = "/cv-en.pdf", es = "/cv-es.pdf" }   one per language; a language
@@ -39,7 +49,8 @@
 {%- set list = [authors] if authors is string else authors -%}
 <p class="as-authors">
   {%- for a in list -%}
-  {%- if a in me %}<span class="as-me">{{ a }}</span>{% else %}{{ a }}{% endif %}{% if not loop.last %}, {% endif %}
+  {%- set name = a if a is string else a.name -%}
+  {%- if name in me %}<span class="as-me">{{ name }}</span>{% else %}{{ name }}{% endif %}{% if not loop.last %}, {% endif %}
   {%- endfor -%}
 </p>
 {%- endif -%}
@@ -228,11 +239,36 @@
 {%- endif -%}
 {%- endcomponent as.timeline %}
 
-{#- Figure for use inside Markdown content:
-    {{ <as.figure src="plot.png" alt="..." caption="..." /> }} -#}
-{% component as.figure(src: string, alt: string = "", caption: string = "", wide: bool = false) -%}
-<figure class="as-figure{% if wide %} as-figure--wide{% endif %}">
-  <img src="{{ src }}" alt="{{ alt }}" loading="lazy">
+{#- Figure for use inside Markdown content. `src` is one file or a list of
+    files shown side by side; a bare file name is a file next to the page.
+    Videos (.mp4, .webm) play with controls.
+      {{ <as.figure src="plot.png" alt="..." caption="Figure 1. ..." /> }}
+      {{ <as.figure src={["a.png", "b.png"]} alt={["...", "..."]} caption="..." /> }} -#}
+{% component as.figure(src, alt = none, caption: string = "", wide: bool = false) -%}
+{%- set files = [src] if src is string else src -%}
+{%- set alts = [alt] if alt is string else (alt or []) -%}
+<figure class="as-figure{% if wide %} as-figure--wide{% endif %}{% if files | length > 1 %} as-figure--multi{% endif %}">
+  <div class="as-figure__media">
+  {%- for f in files %}
+    {%- set a = alts[loop.index0] if loop.index0 < alts | length else "" %}
+    {%- if f is ending_with(pat=".mp4") or f is ending_with(pat=".webm") %}
+    <video src="{{ f }}" controls preload="metadata" aria-label="{{ a }}"></video>
+    {%- else %}
+    <img src="{{ f }}" alt="{{ a }}" loading="lazy">
+    {%- endif %}
+  {%- endfor %}
+  </div>
   {%- if caption %}<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>{% endif %}
 </figure>
 {%- endcomponent as.figure %}
+
+{#- Display formula, written in LaTeX between the component tags:
+      {% <as.math> %}
+      \sum_{i=1}^{N} x_i^2
+      {% </as.math> %}
+    The LaTeX reaches the HTML untouched; `mathcore` turns it into MathML
+    after `zola build` (see README). Inline formulas are written as code:
+    `$x_t$`. -#}
+{% component as.math() -%}
+<div class="as-math"><div class="as-math-tex">{{ body | trim | safe }}</div></div>
+{%- endcomponent as.math %}

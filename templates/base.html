@@ -1,7 +1,7 @@
 {#- Base layout. Every other template extends this one.
     Blocks you can override from your site (templates/base.html with
     {% extends "academic-style/templates/base.html" %}):
-      head_extra   extra tags at the end of <head> (e.g. KaTeX, analytics)
+      head_extra   extra tags at the end of <head> (e.g. analytics)
       header       the whole site header
       content      the page body
       footer       the site footer
@@ -29,7 +29,7 @@
   {%- endif %}
   <meta property="og:type" content="{% if page is defined %}article{% else %}website{% endif %}">
   <meta property="og:title" content="{% if doc_title %}{{ doc_title }}{% else %}{{ site_name }}{% endif %}">
-  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:site_name" content="{% block site_name %}{{ site_name }}{% endblock site_name %}">
   {%- if description %}
   <meta property="og:description" content="{{ description }}">
   {%- endif %}
@@ -39,9 +39,11 @@
   {%- for t in translations %}
   <link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">
   {%- endfor %}
+  {%- block feeds %}
   {%- if config.generate_feeds and config.feed_filenames %}
   <link rel="alternate" type="application/atom+xml" title="{{ site_name }}" href="{{ get_url(path=config.feed_filenames[0], lang=lang, trailing_slash=false) }}">
   {%- endif %}
+  {%- endblock feeds %}
   {%- if config.extra.favicon %}
   <link rel="icon" href="{{ get_url(path=config.extra.favicon) }}">
   {%- else %}

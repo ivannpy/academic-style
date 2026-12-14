@@ -1,0 +1,127 @@
+{%- extends "base.html" -%}
+{#- Project or paper page, in the spirit of the "Academic Paper" layout:
+    centred title, authors with affiliations, venue, buttons, a teaser figure,
+    the text (with formulas) and a BibTeX block.
+
+    Use it with `template = "paper.html"` in a page's front matter:
+
+    [extra]
+    authors = [
+      { name = "Ada Lovelace", url = "https://...", affiliations = [1], star = true },
+      { name = "Alan Turing", affiliations = [1, 2], star = true },
+    ]
+    affiliations = ["University A", "Institute B"]
+    star = "Equal contribution"            # meaning of the * after a name
+    venue = "NeurIPS 2026"                 # or { name = "...", url = "..." }
+    links = [{ type = "pdf", url = "..." }, { type = "code", url = "..." }]
+    teaser = "teaser.png"                  # file next to the page, or a path/URL
+    teaser_alt = "..."
+    teaser_caption = "Markdown caption"
+    bibtex = """@inproceedings{...}"""
+    footer = "Markdown line for the footer"   # optional
+
+    The page stands on its own: no site name, menu, back link or feed, and
+    the language switch only offers translations of this page. Links from the
+    rest of the site still lead here.
+-#}
+{%- block title %}{{ page.title }}{% endblock title -%}
+{%- block site_name %}{{ page.title }}{% endblock site_name -%}
+{%- block feeds %}{% endblock feeds -%}
+{%- block body_class %}as-paper-page{% endblock body_class -%}
+
+{%- block header %}
+{%- set others = [t for t in page.translations if t.lang != lang] %}
+{%- if others %}
+  <header class="as-header as-header--paper">
+    <div class="as-wrap as-header__inner">
+      <ul class="as-langs" aria-label="{{<as.t key="language" />}}">
+        {%- for t in others %}
+        <li><a href="{{ t.permalink }}" lang="{{ t.lang }}" hreflang="{{ t.lang }}">{{<as.lang_name code={t.lang} />}}</a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </header>
+{%- endif %}
+{%- endblock header %}
+{%- block content %}
+{%- set x = page.extra -%}
+{%- set me = config.extra.author_names or [] -%}
+{%- set affs = x?.affiliations or [] -%}
+<article class="as-paper">
+  <div class="as-masthead">
+    <header class="as-wrap as-paper__header">
+      <h1 class="as-paper__title">{{ page.title }}</h1>
+
+      {%- if x?.authors %}
+      <ul class="as-paper__authors">
+        {%- for a in x.authors %}
+        {%- set name = a if a is string else a.name %}
+        <li>
+          {%- if a is not string and a.url %}<a href="{{ a.url }}"{% if name in me %} class="as-me"{% endif %}>{{ name }}</a>
+          {%- elif name in me %}<span class="as-me">{{ name }}</span>
+          {%- else %}{{ name }}{% endif -%}
+          {%- if a is not string and (a.affiliations or a.star) %}<sup>
+            {%- if a.affiliations and affs | length > 1 %}{{ a.affiliations | join(sep=",") }}{% endif -%}
+            {%- if a.star %}*{% endif -%}
+          </sup>{% endif -%}
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+
+      {%- if affs %}
+      <ul class="as-paper__affiliations">
+        {%- for aff in affs %}
+        <li>{% if affs | length > 1 %}<sup>{{ loop.index }}</sup>{% endif %}{{ aff }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if x?.star %}<p class="as-paper__star"><sup>*</sup>{{ x.star }}</p>{% endif %}
+
+      {%- if x?.venue %}
+      {%- set venue = x.venue if x.venue is string else x.venue.name %}
+      {%- set venue_url = "" if x.venue is string else (x.venue.url or "") %}
+      <p class="as-paper__venue">{% if venue_url %}<a href="{{ venue_url }}">{{ venue }}</a>{% else %}{{ venue }}{% endif %}</p>
+      {%- endif %}
+
+      {{<as.links links={x?.links} class="as-links--buttons" />}}
+    </header>
+  </div>
+
+  <div class="as-wrap as-page-body as-paper__body">
+    {%- if x?.teaser %}
+    {%- set src %}{{<as.img_url item={page} src={x.teaser} />}}{% endset %}
+    <figure class="as-figure as-paper__teaser">
+      <div class="as-figure__media">
+      {%- if src is ending_with(pat=".mp4") or src is ending_with(pat=".webm") %}
+        <video src="{{ src }}" controls preload="metadata" aria-label="{{ x?.teaser_alt or "" }}"></video>
+      {%- else %}
+        <img src="{{ src }}" alt="{{ x?.teaser_alt or "" }}">
+      {%- endif %}
+      </div>
+      {%- if x?.teaser_caption %}<figcaption>{{ x.teaser_caption | markdown(inline=true) | safe }}</figcaption>{% endif %}
+    </figure>
+    {%- endif %}
+
+    <div class="as-prose as-paper__content">{{ page.content | safe }}</div>
+
+    {%- if x?.bibtex %}
+    <section class="as-cite">
+      <h2 class="as-cite__title">{{<as.t key="bibtex" />}}</h2>
+      <pre class="as-cite__code"><code>{{ x.bibtex | trim }}</code></pre>
+    </section>
+    {%- endif %}
+  </div>
+</article>
+{%- endblock content %}
+
+{%- block footer %}
+  <footer class="as-footer as-footer--paper">
+    <div class="as-wrap as-footer__inner">
+      {%- if page.extra?.footer %}<p>{{ page.extra.footer | markdown(inline=true) | safe }}</p>{% endif %}
+      {%- if config.extra.show_credits != false %}
+      <p class="as-footer__credits">{{<as.t key="built_with" />}} <a href="https://www.getzola.org">Zola</a> {{<as.t key="and" />}} <a href="https://github.com/ivannpy/academic-style">academic-style</a></p>
+      {%- endif %}
+    </div>
+  </footer>
+{%- endblock footer %}

@@ -22,7 +22,7 @@ address = "Office 3.14, Building C  \nUniversidad del Valle Central  \nAv. de la
 
 news = [
   { date = 2026-11-30, text = "Gave an invited talk on probabilistic downscaling at the **Regional Climate Workshop**." },
-  { date = 2026-09-24, text = "Our paper on [calibrated rainfall forecasts](/publications/calibrated-rainfall/) was accepted at NeurIPS 2026." },
+  { date = 2026-09-24, text = "Our paper on [calibrated rainfall forecasts](/calibrated-rainfall/) was accepted at NeurIPS 2026." },
   { date = 2026-06-02, text = "Released version 1.0 of *tidewater*, our library for ocean data pipelines." },
   { date = 2026-02-15, text = "Started a two-year postdoctoral fellowship at the Climate Data Lab." },
 ]

@@ -12,6 +12,8 @@ Zola, Tera templates and Sass compiled by Zola.
 - Pages without a translation still appear in other languages, marked with their original language.
 - Your own name highlighted in author lists, BibTeX blocks, link rows with discreet icons.
 - A soft tinted band behind the header, the profile or page title, and the footer.
+- Project and paper pages (title, authors with affiliations, link buttons, teaser, BibTeX) at any URL, in any language.
+- Formulas rendered to MathML at build time, with no JavaScript in the browser.
 - Light and dark mode following the system, responsive down to small phones.
 - Bundled fonts (Newsreader and Source Sans 3) served from your site, or system fonts.
 
@@ -214,6 +216,93 @@ A language not listed uses the default language's link. This works for
 {{ <as.figure src="plot.png" alt="..." caption="Figure 1. ..." /> }}
 ```
 
+`src` can be a list to put several images side by side
+(`src={["a.png", "b.png"]} alt={["...", "..."]}`), and `.mp4` or `.webm` files
+are shown as videos. A bare file name is looked up next to the page.
+
+## Project and paper pages
+
+Any page can use `template = "paper.html"` to get a project page in the style
+of the Academic Project Page Template: centred title, authors with numbered
+affiliations, venue, link buttons, a teaser image or video, the text, and a
+BibTeX block. Put the page in a folder with its images and choose its URL with
+`path`:
+
+```
+content/publications/my-paper/
+  index.md        # path = "my-paper"
+  index.es.md     # path = "es/my-paper"
+  teaser.webp
+```
+
+```toml
++++
+title = "Paper title"
+date = 2026-12-01
+template = "paper.html"
+path = "my-paper"            # example.org/my-paper/
+
+[extra]
+authors = [
+  { name = "Your Name", url = "https://...", affiliations = [1], star = true },
+  { name = "Co-author", affiliations = [1, 2], star = true },
+]
+affiliations = ["University A", "Institute B"]
+star = "Equal contribution"
+venue = { name = "NeurIPS 2026", url = "https://neurips.cc" }   # or a plain string
+links = [ { type = "pdf", url = "..." }, { type = "code", url = "..." } ]
+teaser = "teaser.webp"       # image or .mp4/.webm
+teaser_alt = "..."
+teaser_caption = "..."
+bibtex = """@inproceedings{...}"""
+footer = "© 2026 The authors."
++++
+```
+
+The page looks like a site of its own: it has no site name, menu, back link or
+feed, the browser tab shows only its title, and the language switch only offers
+its own translations. The rest of your site still links to it from the
+section's list. `footer = "..."` (Markdown) adds a line to its footer.
+
+Authors can also be plain strings, as in the publications list. Each language
+is a separate file, so the page can be translated like any other.
+
+## Formulas
+
+Formulas are written in LaTeX and turned into MathML after `zola build` by
+[math-core](https://github.com/tmke8/math-core) (`cargo install math-core-cli`),
+so the browser needs no JavaScript. They use the bundled STIX Two Math font.
+
+Inline, write the formula as code with dollar signs, so Markdown leaves the
+backslashes alone:
+
+```
+Let `$x_0 \in \mathbb{R}^{H \times W}$` be a field.
+```
+
+For a displayed formula, use the `as.math` component:
+
+```
+{% <as.math> %}
+\mathcal{L} = \sum_{t=1}^{T} \lVert \hat{x}_t - x_t \rVert_2^2
+{% </as.math> %}
+```
+
+Then convert the built site:
+
+```sh
+zola build
+mathcore -r -q \
+  --inline-open '<code>$' --inline-close '$</code>' \
+  --block-open '<div class="as-math-tex">' --block-close '</div>' \
+  public/
+```
+
+Without that step the LaTeX is shown as code, so nothing breaks. Any inline
+code that starts with `$` is treated as a formula; write shell variables such
+as `$HOME` without the dollar or inside a code block. Inside `as.math`, write
+`\lt` and `\gt` instead of `<` and `>`.
+
 ## Languages
 
 English and Spanish interface strings are built in. To use another language,
@@ -265,13 +354,23 @@ name the files `_index.md` (Spanish) and `_index.en.md` (English).
 - **Content-Security-Policy**: the theme has no inline `<style>`, `<script>` or
   `style=""`, and loads nothing from other domains, so a strict policy works:
   `default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'`.
-  If you add analytics or KaTeX from a CDN, allow those hosts.
+  If you add analytics from another domain, allow that host. Syntax highlighting
+  writes `style=""` by default; use classes instead and link the generated file:
+
+  ```toml
+  [markdown.highlighting]
+  style = "class"
+  theme = "catppuccin-mocha"
+
+  [extra]
+  stylesheets = ["giallo.css"]
+  ```
 - **Icons**: all icons are symbols in one cached file,
   `static/academic-style/icons.svg`. To add one, add a
   `<symbol id="name" viewBox="0 0 24 24">` there and its name to the list in
   `templates/components/icons.html`.
 - **Fonts**: `fonts = "system"` drops the bundled fonts.
-- **Extra tags in `<head>`** (analytics, KaTeX...): create `templates/base.html` in
+- **Extra tags in `<head>`** (analytics...): create `templates/base.html` in
   your site:
 
   ```

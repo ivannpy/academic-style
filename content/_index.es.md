@@ -22,7 +22,7 @@ address = "Cubículo 3.14, Edificio C  \nUniversidad del Valle Central  \nAv. de
 
 news = [
   { date = 2026-11-30, text = "Di una charla invitada sobre reducción de escala probabilística en el **Taller Regional de Clima**." },
-  { date = 2026-09-24, text = "Nuestro artículo sobre [pronósticos de lluvia calibrados](/es/publications/calibrated-rainfall/) fue aceptado en NeurIPS 2026." },
+  { date = 2026-09-24, text = "Nuestro artículo sobre [pronósticos de lluvia calibrados](/es/calibrated-rainfall/) fue aceptado en NeurIPS 2026." },
   { date = 2026-06-02, text = "Publicamos la versión 1.0 de *tidewater*, nuestra biblioteca para flujos de datos oceánicos." },
   { date = 2026-02-15, text = "Inicié una estancia posdoctoral de dos años en el Laboratorio de Datos Climáticos." },
 ]

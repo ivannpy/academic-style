@@ -1,9 +1,9 @@
 {#- Site chrome: navigation, language switcher, footer. -#}
 
 {% component as.nav(current_path: string = "/", @lang, @config) -%}
-{%- set droot = get_section(path="_index.md", lang=config.default_language) -%}
+{%- set droot = get_section(path="_index.md", lang=config.default_language, allow_missing=true) -%}
 <ul class="as-nav__list">
-  {%- for sub in droot.subsections %}
+  {%- for sub in droot?.subsections or [] %}
   {%- set dsec = get_section(path=sub, lang=config.default_language, metadata_only=true) %}
   {%- if dsec.extra?.in_nav != false and not dsec.extra?.hidden %}
   {%- set sec = get_section(path=sub, lang=lang, metadata_only=true, allow_missing=true) %}
@@ -23,8 +23,8 @@
     page.translations or section.translations. Languages without a
     translation of this page link to their home page. -#}
 {% component as.lang_switch(translations = [], @lang, @config) -%}
-{%- set droot = get_section(path="_index.md", lang=config.default_language, metadata_only=true) -%}
-{%- set homes = droot.translations -%}
+{%- set droot = get_section(path="_index.md", lang=config.default_language, metadata_only=true, allow_missing=true) -%}
+{%- set homes = droot?.translations or [] -%}
 {%- if homes | length > 1 -%}
 <ul class="as-langs" aria-label="{{<as.t key="language" />}}">
   {%- for home in homes %}

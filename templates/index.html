@@ -3,8 +3,8 @@
     (and content/_index.<lang>.md). See templates/components/blocks.html. -#}
 {%- block body_class %}as-home{% endblock body_class -%}
 {%- block content %}
-{%- set dhome = get_section(path="_index.md", lang=config.default_language) -%}
-{%- set blocks = section.extra?.blocks or dhome.extra?.blocks or [{"type": "profile"}] -%}
+{%- set dhome = get_section(path="_index.md", lang=config.default_language, allow_missing=true) -%}
+{%- set blocks = section.extra?.blocks or dhome?.extra?.blocks or [{"type": "profile"}] -%}
 {%- for block in blocks %}
 {%- if block.type == "profile" %}
 <div class="as-masthead">

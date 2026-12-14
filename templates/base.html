@@ -14,7 +14,7 @@
 {%- set translations = item.translations if item else [] -%}
 {%- set accent = config.extra.accent or "#2e5e4e" -%}
 {%- set accent_dark = config.extra.accent_dark or "#8cc2ac" -%}
-{%- set home_url = get_url(path="@/_index.md", lang=lang) -%}
+{%- set home_url = get_url(path="/", lang=lang, trailing_slash=true) -%}
 <!doctype html>
 <html lang="{{ lang }}" dir="{{ text_direction(lang=lang) }}">
 <head>

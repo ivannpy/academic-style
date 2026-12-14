@@ -6,6 +6,6 @@
 </div>
 <div class="as-wrap as-page-body as-notfound">
   <p>{{<as.t key="not_found_text" />}}</p>
-  <p><a href="{{ get_url(path="@/_index.md", lang=lang) }}">{{<as.t key="go_home" />}}</a></p>
+  <p><a href="{{ get_url(path="/", lang=lang, trailing_slash=true) }}">{{<as.t key="go_home" />}}</a></p>
 </div>
 {%- endblock content %}

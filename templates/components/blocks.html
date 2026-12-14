@@ -29,7 +29,8 @@
 <ul class="as-social{% if labels %} as-social--labels{% endif %}">
   {%- for item in links %}
   {%- set label %}{{<as.link_label item={item} />}}{% endset %}
-  <li><a href="{{ item.url }}"{% if not labels %} title="{{ label }}"{% endif %}{% if item.type == "mastodon" %} rel="me"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} label={"" if labels else label} />}}{% if labels %}<span>{{ label }}</span>{% endif %}</a></li>
+  {%- set href %}{{<as.href url={item.url} />}}{% endset %}
+  <li><a href="{{ href }}"{% if not labels %} title="{{ label }}"{% endif %}{% if item.type == "mastodon" %} rel="me"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} label={"" if labels else label} />}}{% if labels %}<span>{{ label }}</span>{% endif %}</a></li>
   {%- endfor %}
 </ul>
 {%- endif -%}

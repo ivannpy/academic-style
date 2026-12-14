@@ -7,6 +7,14 @@
     shown and marked with its language.
 -#}
 
+{#- A link target that can differ per language:
+    url = "/cv.pdf"                              same for every language
+    url = { en = "/cv-en.pdf", es = "/cv-es.pdf" }   one per language; a language
+                                                 not listed uses the default one -#}
+{% component as.href(url, @lang, @config) -%}
+{%- if url is string %}{{ url }}{% else %}{{ url?[lang] or url?[config.default_language] or "" }}{% endif -%}
+{%- endcomponent as.href %}
+
 {#- Label for a link or social entry: its own label, or the translated name of its type. -#}
 {% component as.link_label(item, @lang, @config) -%}
 {%- if item.label -%}{{ item.label }}{%- else -%}{{<as.t key={"link_" ~ item.type} />}}{%- endif -%}
@@ -17,7 +25,8 @@
 {%- if links -%}
 <ul class="as-links {{ class }}">
   {%- for item in links %}
-  <li><a href="{{ item.url }}"{% if item.url is starting_with(pat="http") %} rel="noopener"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} />}}<span>{{<as.link_label item={item} />}}</span></a></li>
+  {%- set href %}{{<as.href url={item.url} />}}{% endset %}
+  <li><a href="{{ href }}"{% if href is starting_with(pat="http") %} rel="noopener"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} />}}<span>{{<as.link_label item={item} />}}</span></a></li>
   {%- endfor %}
 </ul>
 {%- endif -%}

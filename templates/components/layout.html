@@ -14,7 +14,8 @@
   {%- endif %}
   {%- endfor %}
   {%- for item in config.extra.menu?[lang] or [] %}
-  <li><a href="{{ item.url }}">{{ item.name }}</a></li>
+  {%- set href %}{{<as.href url={item.url} />}}{% endset %}
+  <li><a href="{{ href }}">{{ item.name }}</a></li>
   {%- endfor %}
 </ul>
 {%- endcomponent as.nav %}

@@ -197,6 +197,17 @@ Leave `end` out for something ongoing ("2021–present").
 `zenodo`, `osf`, `stackoverflow`, `inspire`, `zotero`, `figshare`, `threads`,
 `instagram`. Add `label` to override the text and `icon` to use another icon.
 
+`url` can also differ per language, for example a CV in each language:
+
+```toml
+social = [
+  { type = "cv", url = { en = "/cv-en.pdf", es = "/cv-es.pdf" } },
+]
+```
+
+A language not listed uses the default language's link. This works for
+`social`, page `links` and `menu` entries.
+
 ### Figures in Markdown
 
 ```

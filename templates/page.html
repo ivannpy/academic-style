@@ -6,7 +6,7 @@
 {%- set parent = get_section(path=page.ancestors | last, lang=lang, metadata_only=true) if page.ancestors else false -%}
 <article class="as-article">
   <div class="as-masthead">
-  <header class="as-wrap as-page-header as-page-header--article">
+  <header class="as-wrap as-page-header">
     {%- if parent and parent.relative_path is not starting_with(pat="_index") %}
     <p class="as-back"><a href="{{ parent.permalink }}">{{<as.icon name="arrow-left" />}}{{ parent.title }}</a></p>
     {%- endif %}

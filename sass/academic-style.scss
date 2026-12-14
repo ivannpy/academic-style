@@ -1,6 +1,7 @@
 // academic-style: main stylesheet, compiled by Zola (compile_sass = true).
 // Colours are CSS custom properties: override them in your own CSS if needed.
-// The accent colour comes from `extra.accent` / `extra.accent_dark`.
+// Your own stylesheets (`extra.stylesheets`) load after this one and can override
+// any custom property, e.g. --as-accent.
 
 $bp-sm: 40rem;   // large phones, small tablets
 $bp-md: 56rem;   // tablets
@@ -30,6 +31,7 @@ $bp-lg: 72rem;   // desktop
     --as-muted: #9aa5ac;
     --as-rule: #2a3136;
     --as-soft: #1b2023;
+    --as-accent: #8cc2ac;
     --as-tint: #18211f;
     --as-tint-rule: #26302d;
   }
@@ -233,13 +235,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   }
 }
 
-.as-profile__card {
-  text-align: center;
-  @media (min-width: $bp-sm) {
-    position: sticky;
-    top: 2rem;
-  }
-}
+.as-profile__card { text-align: center; }
 
 .as-profile__photo {
   display: block;
@@ -383,10 +379,6 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 // ---------------------------------------------------------------- page headers
 
-.as-page-header {
-  max-width: 46rem;
-  margin-bottom: 2.5rem;
-}
 
 .as-page-header__title {
   font-size: 2.2rem;

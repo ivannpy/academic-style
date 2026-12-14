@@ -221,18 +221,44 @@ see_all = "Tout voir"
 The same table changes a built-in string, e.g. `[extra.i18n.es] news = "Noticias"`.
 All keys are in `templates/components/i18n.html`.
 
-Dates are written with each language's conventions. To pick a regional
-variant: `date_locales = { en = "en-GB" }`.
+Dates are written with each language's conventions ("14 March 2026",
+"14 de marzo de 2026"). To pick a regional variant, use
+`date_locales = { en = "en-US" }`; to change the pattern, use `date_formats`
+with [UTS-35](https://unicode.org/reports/tr35/tr35-dates.html) patterns, where
+text between single quotes is literal:
+
+```toml
+[extra]
+date_formats = { en = { day = "MMMM d, y" }, de = { day = "d. MMMM y" } }
+```
+
+The styles are `year`, `short` (news), `month` and `day`.
 
 The default language can be any of them: set `default_language = "es"` and
 name the files `_index.md` (Spanish) and `_index.en.md` (English).
 
 ## Customising
 
-- **Colours**: `accent` and `accent_dark` in `[extra]`. Everything else is a CSS
-  custom property you can override in your own stylesheet: `--as-paper`,
-  `--as-ink`, `--as-muted`, `--as-rule`, and `--as-tint` / `--as-tint-rule` for the
-  soft band behind the header, page titles and footer.
+- **Colours**: add your own stylesheet and override the CSS custom properties.
+  For example, `sass/custom.scss` in your site:
+
+  ```scss
+  :root { --as-accent: #8a3b12; }
+  @media (prefers-color-scheme: dark) { :root { --as-accent: #e0a27c; } }
+  ```
+
+  and in `zola.toml`: `stylesheets = ["custom.css"]` under `[extra]`. The
+  properties are `--as-accent`, `--as-paper`, `--as-ink`, `--as-muted`,
+  `--as-rule`, `--as-soft`, and `--as-tint` / `--as-tint-rule` for the soft band
+  behind the header, page titles and footer.
+- **Content-Security-Policy**: the theme has no inline `<style>`, `<script>` or
+  `style=""`, and loads nothing from other domains, so a strict policy works:
+  `default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'`.
+  If you add analytics or KaTeX from a CDN, allow those hosts.
+- **Icons**: all icons are symbols in one cached file,
+  `static/academic-style/icons.svg`. To add one, add a
+  `<symbol id="name" viewBox="0 0 24 24">` there and its name to the list in
+  `templates/components/icons.html`.
 - **Fonts**: `fonts = "system"` drops the bundled fonts.
 - **Extra tags in `<head>`** (analytics, KaTeX...): create `templates/base.html` in
   your site:

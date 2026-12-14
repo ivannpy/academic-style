@@ -160,10 +160,17 @@
 {{- config.extra.language_names?[code] or names?[code] or code | upper -}}
 {%- endcomponent as.lang_name %}
 
-{#- as.date: a date formatted for the current language.
-    style: "year" (2026), "month" (March 2026), "day" (14 March 2026). -#}
+{#- as.date: a date written with the conventions of the current language.
+    style: "year" (2026), "short" (Mar 2026), "month" (March 2026), "day" (14 March 2026).
+    Patterns are UTS-35 (https://unicode.org/reports/tr35/tr35-dates.html); text
+    between single quotes is literal. Override or add a language with
+    `extra.date_formats`, e.g. { de = { day = "d. MMMM y" } }. -#}
 {% component as.date(value, style: string = "day", @lang, @config) -%}
+{%- set builtin = {
+  "es": {"year": "y", "short": "MMM y", "month": "MMMM 'de' y", "day": "d 'de' MMMM 'de' y"},
+  "default": {"year": "y", "short": "MMM y", "month": "MMMM y", "day": "d MMMM y"}
+} -%}
 {%- set locale = config.extra.date_locales?[lang] or lang -%}
-{%- set patterns = {"year": "y", "month": "MMMM y", "day": "d MMMM y", "short": "MMM y"} -%}
-<time datetime="{{ value | date(format="%Y-%m-%d") }}">{{ value | date(format=patterns[style], locale=locale) }}</time>
+{%- set pattern = config.extra.date_formats?[lang]?[style] or builtin?[lang]?[style] or builtin.default[style] -%}
+<time datetime="{{ value | date(format="%Y-%m-%d") }}">{{ value | date(format=pattern, locale=locale) }}</time>
 {%- endcomponent as.date %}

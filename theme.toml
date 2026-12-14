@@ -26,9 +26,12 @@ author_names = []
 # "system" uses the fonts already installed on the reader's device.
 fonts = "bundled"
 
-# Accent colour for links and details, for light and dark mode.
-accent = "#2e5e4e"
-accent_dark = "#8cc2ac"
+# Your own stylesheets, loaded after the theme's, e.g. ["custom.css"] for
+# sass/custom.scss or static/custom.css. Use them to change colours:
+#   :root { --as-accent: #8a3b12; }
+# The theme writes no inline <style> or <script>, so a strict
+# Content-Security-Policy (default-src 'self') works as is.
+stylesheets = []
 
 # In a non-default language, show default-language pages that have no
 # translation yet (marked with the original language) instead of hiding them.

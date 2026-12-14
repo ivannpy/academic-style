@@ -7,7 +7,7 @@
 
 Files are the variable WOFF2 subsets (Latin and Latin Extended) published by Fontsource.
 
-## Icons (templates/components/icons.html)
+## Icons (static/academic-style/icons.svg)
 
 - **Lucide** (interface icons). ISC License.
 

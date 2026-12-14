@@ -34,9 +34,9 @@ author_names = ["Elena Márquez", "E. Márquez"]
 # "bundled" (Newsreader + Source Sans 3 served by your site) or "system".
 fonts = "bundled"
 
-# Accent colour, light and dark mode.
-accent = "#2e5e4e"
-accent_dark = "#8cc2ac"
+# Extra stylesheets after the theme's, e.g. to change colours with
+# sass/custom.scss containing  :root { --as-accent: #8a3b12; }
+# stylesheets = ["custom.css"]
 
 # Show untranslated pages in other languages, marked with their language.
 language_fallback = true

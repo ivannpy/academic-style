@@ -93,7 +93,7 @@ description = "One sentence for search engines and link previews."
 role = "Postdoctoral researcher"
 affiliations = [{ name = "Lab, University", url = "https://..." }]
 interests = ["Topic one", "Topic two"]
-education = [{ degree = "PhD in ...", institution = "...", year = "2024" }]
+education = [{ degree = "PhD in ...", institution = "...", year = "2024", note = "Thesis: *Title*" }]   # note is optional, Markdown
 address = "Office 1.23  \nUniversity"
 news = [{ date = 2026-11-30, text = "Markdown **allowed**." }]
 

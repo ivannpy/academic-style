@@ -63,7 +63,7 @@
         <h2 class="as-facts__title">{{<as.t key="education" />}}</h2>
         <ul class="as-facts__list as-facts__list--education">
           {%- for e in home.extra.education %}
-          <li>{{<as.icon name="education" />}}<div><p class="as-facts__main">{{ e.degree }}{% if e.year %}, {{ e.year }}{% endif %}</p>{% if e.institution %}<p class="as-facts__sub">{{ e.institution }}</p>{% endif %}</div></li>
+          <li>{{<as.icon name="education" />}}<div><p class="as-facts__main">{{ e.degree }}{% if e.year %}, {{ e.year }}{% endif %}</p>{% if e.institution %}<p class="as-facts__sub">{{ e.institution }}</p>{% endif %}{% if e.note %}<p class="as-facts__sub as-facts__note">{{ e.note | markdown(inline=true) | safe }}</p>{% endif %}</div></li>
           {%- endfor %}
         </ul>
       </div>

@@ -1,0 +1,229 @@
+{#- Components that render lists and metadata.
+
+    Every list component takes a canonical section path (the default-language
+    `_index.md`, e.g. "publications/_index.md"). Pages are read in the default
+    language and replaced by their translation in the current language. When
+    a translation is missing and `language_fallback` is on, the original is
+    shown and marked with its language.
+-#}
+
+{#- Label for a link or social entry: its own label, or the translated name of its type. -#}
+{% component as.link_label(item, @lang, @config) -%}
+{%- if item.label -%}{{ item.label }}{%- else -%}{{<as.t key={"link_" ~ item.type} />}}{%- endif -%}
+{%- endcomponent as.link_label %}
+
+{#- Row of links: [{ type = "pdf", url = "..." }, { label = "Blog", url = "...", icon = "blog" }] -#}
+{% component as.links(links, class: string = "", @lang, @config) -%}
+{%- if links -%}
+<ul class="as-links {{ class }}">
+  {%- for item in links %}
+  <li><a href="{{ item.url }}"{% if item.url is starting_with(pat="http") %} rel="noopener"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} />}}<span>{{<as.link_label item={item} />}}</span></a></li>
+  {%- endfor %}
+</ul>
+{%- endif -%}
+{%- endcomponent as.links %}
+
+{#- Author list with your own name highlighted (see `author_names`). -#}
+{% component as.authors(authors, @config) -%}
+{%- if authors -%}
+{%- set me = config.extra.author_names or [] -%}
+{%- set list = [authors] if authors is string else authors -%}
+<p class="as-authors">
+  {%- for a in list -%}
+  {%- if a in me %}<span class="as-me">{{ a }}</span>{% else %}{{ a }}{% endif %}{% if not loop.last %}, {% endif %}
+  {%- endfor -%}
+</p>
+{%- endif -%}
+{%- endcomponent as.authors %}
+
+{#- Small "original language" marker for untranslated fallbacks. -#}
+{% component as.lang_badge(item, @lang, @config) -%}
+{%- if item.lang != lang -%}
+<span class="as-badge" lang="{{ item.lang }}" title="{{<as.t key="original_language" />}}">{{ item.lang | upper }}</span>
+{%- endif -%}
+{%- endcomponent as.lang_badge %}
+
+{#- Title of an entry: a link when the page has its own content. -#}
+{% component as.entry_title(item, tag: string = "h3", @lang, @config) -%}
+<{{ tag }} class="as-entry__title">
+  {%- if item.content or item.extra?.always_link -%}
+  <a href="{{ item.permalink }}">{{ item.title }}</a>
+  {%- elif item.extra?.url -%}
+  <a href="{{ item.extra.url }}">{{ item.title }}</a>
+  {%- else -%}
+  {{ item.title }}
+  {%- endif %} {{<as.lang_badge item={item} />}}
+</{{ tag }}>
+{%- endcomponent as.entry_title %}
+
+{#- Year of an entry, as a string: extra.year or the year of its date. -#}
+{% component as.year(item) -%}
+{{- (item.extra?.year or (item.date | date(format="%Y") if item.date else "")) | str -}}
+{%- endcomponent as.year %}
+
+{#- ---------------------------------------------------------------------
+    One entry per layout
+--------------------------------------------------------------------- -#}
+
+{% component as.pub(item, show_year: bool = false, @lang, @config) -%}
+<li class="as-entry as-pub">
+  {{<as.entry_title item={item} />}}
+  {{<as.authors authors={item.extra?.authors} />}}
+  {%- if item.extra?.venue or show_year %}
+  <p class="as-entry__meta">
+    {%- if item.extra?.venue %}<cite>{{ item.extra.venue }}</cite>{% endif -%}
+    {%- if item.extra?.venue and show_year %}, {% endif -%}
+    {%- if show_year %}{{<as.year item={item} />}}{% endif -%}
+    {%- if item.extra?.note %} <span class="as-note">{{ item.extra.note }}</span>{% endif -%}
+  </p>
+  {%- endif %}
+  {{<as.links links={item.extra?.links} />}}
+</li>
+{%- endcomponent as.pub %}
+
+{% component as.talk(item, @lang, @config) -%}
+<li class="as-entry as-talk">
+  {{<as.entry_title item={item} />}}
+  <p class="as-entry__meta">
+    {%- if item.extra?.event %}<cite>{{ item.extra.event }}</cite>{% endif -%}
+    {%- if item.extra?.event and item.extra?.location %}, {% endif -%}
+    {%- if item.extra?.location %}{{ item.extra.location }}{% endif -%}
+    {%- if item.date %}{% if item.extra?.event or item.extra?.location %}. {% endif %}{{<as.date value={item.date} style="day" />}}{% endif -%}
+  </p>
+  {{<as.links links={item.extra?.links} />}}
+</li>
+{%- endcomponent as.talk %}
+
+{% component as.post(item, @lang, @config) -%}
+<li class="as-entry as-post">
+  {%- if item.date %}<p class="as-entry__date">{{<as.date value={item.date} style="day" />}}</p>{% endif %}
+  {{<as.entry_title item={item} />}}
+  {%- if item.description %}
+  <p class="as-entry__summary">{{ item.description }}</p>
+  {%- elif item.summary %}
+  <div class="as-entry__summary">{{ item.summary | striptags | truncate(length=220) }}</div>
+  {%- endif %}
+</li>
+{%- endcomponent as.post %}
+
+{% component as.card(item, @lang, @config) -%}
+{%- set href = item.permalink if item.content else (item.extra?.url or "") -%}
+<li class="as-card">
+  {%- if item.extra?.image %}
+  <img class="as-card__image" src="{{ item.extra.image if item.extra.image is starting_with(pat="http") else get_url(path=item.extra.image) }}" alt="{{ item.extra?.image_alt or "" }}" loading="lazy">
+  {%- endif %}
+  <div class="as-card__body">
+    <h3 class="as-entry__title">{% if href %}<a href="{{ href }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %} {{<as.lang_badge item={item} />}}</h3>
+    {%- if item.description %}<p class="as-entry__summary">{{ item.description }}</p>{% endif %}
+    {%- if item.extra?.tags %}
+    <ul class="as-tags">{% for tag in item.extra.tags %}<li>{{ tag }}</li>{% endfor %}</ul>
+    {%- endif %}
+    {{<as.links links={item.extra?.links} />}}
+  </div>
+</li>
+{%- endcomponent as.card %}
+
+{#- ---------------------------------------------------------------------
+    Lists
+--------------------------------------------------------------------- -#}
+
+{#- Main list renderer.
+    path:     canonical section path, e.g. "publications/_index.md"
+    layout:   publications | talks | posts | cards | timeline (timeline is rendered by as.timeline)
+    group:    year | type | none (publications and talks only)
+    limit:    0 = everything
+    featured: only pages with `extra.featured = true`
+-#}
+{% component as.list(path: string, layout: string = "posts", group: string = "none", limit: integer = 0, featured: bool = false, types = [], @lang, @config) -%}
+{%- set dsec = get_section(path=path, lang=config.default_language) -%}
+{%- set fallback = config.extra.language_fallback != false -%}
+{%- if lang == config.default_language -%}
+  {%- set items = dsec.pages -%}
+{%- else -%}
+  {%- set resolved = [get_page(path=p.relative_path, lang=lang, allow_missing=true) or (p if fallback else false) for p in dsec.pages] -%}
+  {%- set items = [p for p in resolved if p] -%}
+{%- endif -%}
+{%- set items = [p for p in items if not p.extra?.hidden] -%}
+{%- if featured %}{% set items = [p for p in items if p.extra?.featured] %}{% endif -%}
+{%- if limit > 0 %}{% set items = items[:limit] %}{% endif -%}
+
+{%- if not items -%}
+<p class="as-empty">{{<as.t key="no_items" />}}</p>
+{%- elif layout == "cards" -%}
+<ul class="as-cards">{% for item in items %}{{<as.card item={item} />}}{% endfor %}</ul>
+{%- elif layout == "posts" -%}
+<ol class="as-entries as-entries--posts">{% for item in items %}{{<as.post item={item} />}}{% endfor %}</ol>
+{%- elif group == "year" -%}
+  {%- set years = [(p.extra?.year or (p.date | date(format="%Y") if p.date else "")) | str for p in items] | unique -%}
+  <div class="as-groups">
+  {%- for y in years %}
+    {%- set group_items = [p for p in items if ((p.extra?.year or (p.date | date(format="%Y") if p.date else "")) | str) == y] %}
+    <section class="as-group">
+      <h3 class="as-group__label">{{ y }}</h3>
+      <ol class="as-entries">
+        {%- for item in group_items %}{% if layout == "talks" %}{{<as.talk item={item} />}}{% else %}{{<as.pub item={item} />}}{% endif %}{% endfor %}
+      </ol>
+    </section>
+  {%- endfor %}
+  </div>
+{%- elif group == "type" -%}
+  {%- set order = types or ["journal", "conference", "workshop", "preprint", "thesis", "book", "other"] -%}
+  <div class="as-groups as-groups--wide">
+  {%- for ty in order %}
+    {%- set group_items = [p for p in items if (p.extra?.type or "other") == ty] %}
+    {%- if group_items %}
+    <section class="as-group">
+      <h3 class="as-group__label">{{<as.t key={"type_" ~ ty} />}}</h3>
+      <ol class="as-entries">
+        {%- for item in group_items %}{% if layout == "talks" %}{{<as.talk item={item} />}}{% else %}{{<as.pub item={item} show_year={true} />}}{% endif %}{% endfor %}
+      </ol>
+    </section>
+    {%- endif %}
+  {%- endfor %}
+  </div>
+{%- else -%}
+<ol class="as-entries">
+  {%- for item in items %}{% if layout == "talks" %}{{<as.talk item={item} />}}{% else %}{{<as.pub item={item} show_year={true} />}}{% endif %}{% endfor %}
+</ol>
+{%- endif -%}
+{%- endcomponent as.list %}
+
+{#- Timeline from front matter entries (experience, teaching, education...).
+    entries = [{ title, organization, url, location, start, end, description }]
+    `end` may be omitted (ongoing) or equal to `start` for single dates. -#}
+{% component as.timeline(entries, @lang, @config) -%}
+{%- if entries -%}
+<ol class="as-timeline">
+  {%- for e in entries %}
+  <li class="as-timeline__item">
+    <p class="as-timeline__when">
+      {%- if e.start %}{{ e.start }}{% endif -%}
+      {%- if e.start and e.end != e.start %}–{{ e.end or "" }}{% if not e.end %}{{<as.t key="present" />}}{% endif %}{% endif -%}
+    </p>
+    <div class="as-timeline__what">
+      <h3 class="as-entry__title">{{ e.title }}</h3>
+      {%- if e.organization or e.location %}
+      <p class="as-entry__meta">
+        {%- if e.organization %}{% if e.url %}<a href="{{ e.url }}">{{ e.organization }}</a>{% else %}{{ e.organization }}{% endif %}{% endif -%}
+        {%- if e.organization and e.location %}, {% endif -%}
+        {%- if e.location %}{{ e.location }}{% endif -%}
+      </p>
+      {%- endif %}
+      {%- if e.description %}<div class="as-entry__summary">{{ e.description | markdown | safe }}</div>{% endif %}
+    </div>
+  </li>
+  {%- endfor %}
+</ol>
+{%- else -%}
+<p class="as-empty">{{<as.t key="no_items" />}}</p>
+{%- endif -%}
+{%- endcomponent as.timeline %}
+
+{#- Figure for use inside Markdown content:
+    {{ <as.figure src="plot.png" alt="..." caption="..." /> }} -#}
+{% component as.figure(src: string, alt: string = "", caption: string = "", wide: bool = false) -%}
+<figure class="as-figure{% if wide %} as-figure--wide{% endif %}">
+  <img src="{{ src }}" alt="{{ alt }}" loading="lazy">
+  {%- if caption %}<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>{% endif %}
+</figure>
+{%- endcomponent as.figure %}

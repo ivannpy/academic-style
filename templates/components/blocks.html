@@ -1,0 +1,136 @@
+{#- Home page blocks. The home page front matter lists them in order:
+
+    [[extra.blocks]]
+    type = "profile"                      # photo, name, bio, interests, education
+
+    [[extra.blocks]]
+    type = "news"                         # dated items from extra.news
+    limit = 5
+
+    [[extra.blocks]]
+    type = "section"                      # summary of any section
+    path = "publications"
+    featured = true
+    limit = 4
+
+    [[extra.blocks]]
+    type = "text"                         # free Markdown
+    title = "Students"
+    body = "I am looking for **students** interested in..."
+
+    [[extra.blocks]]
+    type = "contact"                      # email, address and social links
+-#}
+
+{#- Profile links (social) with icons only, or icons and labels. -#}
+{% component as.social(labels: bool = false, @lang, @config) -%}
+{%- set links = config.extra.social or [] -%}
+{%- if links -%}
+<ul class="as-social{% if labels %} as-social--labels{% endif %}">
+  {%- for item in links %}
+  {%- set label %}{{<as.link_label item={item} />}}{% endset %}
+  <li><a href="{{ item.url }}"{% if not labels %} title="{{ label }}"{% endif %}{% if item.type == "mastodon" %} rel="me"{% endif %}>{{<as.icon name={item.icon or item.type or "link"} label={"" if labels else label} />}}{% if labels %}<span>{{ label }}</span>{% endif %}</a></li>
+  {%- endfor %}
+</ul>
+{%- endif -%}
+{%- endcomponent as.social %}
+
+{% component as.block_profile(home, block, @lang, @config) -%}
+{%- set name = config.extra.name or config.title -%}
+{%- set avatar = config.extra.avatar or "academic-style/avatar.svg" -%}
+<section class="as-profile" aria-label="{{ name }}">
+  <div class="as-profile__card">
+    <img class="as-profile__photo{% if not config.extra.avatar %} as-profile__photo--placeholder{% endif %}" src="{{ avatar if avatar is starting_with(pat="http") else get_url(path=avatar) }}" alt="" width="176" height="176">
+    <h1 class="as-profile__name">{{ name }}</h1>
+    {%- if home.extra?.role %}<p class="as-profile__role">{{ home.extra.role }}</p>{% endif %}
+    {%- for aff in home.extra?.affiliations or [] %}
+    <p class="as-profile__affiliation">{% if aff.url %}<a href="{{ aff.url }}">{{ aff.name }}</a>{% else %}{{ aff.name }}{% endif %}</p>
+    {%- endfor %}
+    {{<as.social />}}
+  </div>
+  <div class="as-profile__about">
+    <div class="as-prose as-profile__bio">{{ home.content | safe }}</div>
+    {%- if home.extra?.interests or home.extra?.education %}
+    <div class="as-profile__facts">
+      {%- if home.extra?.interests %}
+      <div class="as-facts">
+        <h2 class="as-facts__title">{{<as.t key="interests" />}}</h2>
+        <ul class="as-facts__list">{% for i in home.extra.interests %}<li>{{ i }}</li>{% endfor %}</ul>
+      </div>
+      {%- endif %}
+      {%- if home.extra?.education %}
+      <div class="as-facts">
+        <h2 class="as-facts__title">{{<as.t key="education" />}}</h2>
+        <ul class="as-facts__list as-facts__list--education">
+          {%- for e in home.extra.education %}
+          <li>{{<as.icon name="education" />}}<div><p class="as-facts__main">{{ e.degree }}{% if e.year %}, {{ e.year }}{% endif %}</p>{% if e.institution %}<p class="as-facts__sub">{{ e.institution }}</p>{% endif %}</div></li>
+          {%- endfor %}
+        </ul>
+      </div>
+      {%- endif %}
+    </div>
+    {%- endif %}
+  </div>
+</section>
+{%- endcomponent as.block_profile %}
+
+{% component as.block_heading(title: string, href: string = "", @lang, @config) -%}
+<header class="as-block__header">
+  <h2 class="as-block__title">{{ title }}</h2>
+  {%- if href %}<a class="as-block__more" href="{{ href }}">{{<as.t key="see_all" />}}</a>{% endif %}
+</header>
+{%- endcomponent as.block_heading %}
+
+{% component as.block_news(home, block, @lang, @config) -%}
+{%- set items = home.extra?.news or [] -%}
+{%- set limit = block.limit or 0 -%}
+{%- if limit > 0 %}{% set items = items[:limit] %}{% endif -%}
+{%- set default_title %}{{<as.t key="news" />}}{% endset -%}
+<section class="as-block as-block--news">
+  {{<as.block_heading title={block.title or default_title} />}}
+  <ol class="as-news">
+    {%- for n in items %}
+    <li class="as-news__item">
+      <p class="as-news__date">{{<as.date value={n.date} style={block.date_style or "short"} />}}</p>
+      <div class="as-news__text">{{ n.text | markdown(inline=true) | safe }}</div>
+    </li>
+    {%- endfor %}
+  </ol>
+</section>
+{%- endcomponent as.block_news %}
+
+{% component as.block_section(block, @lang, @config) -%}
+{%- set path = block.path ~ "/_index.md" if not block.path is ending_with(pat=".md") else block.path -%}
+{%- set dsec = get_section(path=path, lang=config.default_language, metadata_only=true) -%}
+{%- set sec = get_section(path=path, lang=lang, metadata_only=true, allow_missing=true) or dsec -%}
+{%- set layout = block.layout or dsec.extra?.layout or "posts" -%}
+<section class="as-block as-block--{{ layout }}">
+  {{<as.block_heading title={block.title or sec.title} href={sec.permalink} />}}
+  {%- if layout == "timeline" %}
+  {%- set entries = sec.extra?.entries or dsec.extra?.entries or [] %}
+  {{<as.timeline entries={entries[:block.limit] if block.limit else entries} />}}
+  {%- else %}
+  {{<as.list path={path} layout={layout} group={block.group or "none"} limit={block.limit or 0} featured={block.featured or false} />}}
+  {%- endif %}
+</section>
+{%- endcomponent as.block_section %}
+
+{% component as.block_text(block, @lang, @config) -%}
+<section class="as-block as-block--text">
+  {%- if block.title %}{{<as.block_heading title={block.title} />}}{% endif %}
+  <div class="as-prose">{{ (block.body or "") | markdown | safe }}</div>
+</section>
+{%- endcomponent as.block_text %}
+
+{% component as.block_contact(home, block, @lang, @config) -%}
+{%- set default_title %}{{<as.t key="contact" />}}{% endset -%}
+<section class="as-block as-block--contact">
+  {{<as.block_heading title={block.title or default_title} />}}
+  <div class="as-contact">
+    {%- if home.extra?.address %}
+    <address class="as-contact__address">{{ home.extra.address | markdown(inline=true) | safe }}</address>
+    {%- endif %}
+    {{<as.social labels={true} />}}
+  </div>
+</section>
+{%- endcomponent as.block_contact %}

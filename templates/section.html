@@ -1,0 +1,33 @@
+{%- extends "base.html" -%}
+{#- Any section. Choose how its pages are listed with `extra.layout` in its _index.md:
+      publications | talks | posts | cards | timeline
+    Publications and talks can be grouped with `extra.group_by`: year | type | none. -#}
+{%- block content %}
+{%- set path = section.relative_path | replace(from="." ~ lang ~ ".md", to=".md") -%}
+{%- set dsec = get_section(path=path, lang=config.default_language, metadata_only=true) -%}
+{%- set layout = section.extra?.layout or dsec.extra?.layout or "posts" -%}
+<div class="as-masthead">
+  <header class="as-wrap as-page-header">
+    <h1 class="as-page-header__title">{{ section.title }}</h1>
+    {%- if section.description %}<p class="as-page-header__lead">{{ section.description }}</p>{% endif %}
+  </header>
+</div>
+<div class="as-wrap as-page-body">
+  {%- if section.content %}
+  <div class="as-prose as-section-intro">{{ section.content | safe }}</div>
+  {%- endif %}
+  <div class="as-section as-section--{{ layout }}">
+  {%- if layout == "timeline" %}
+    {{<as.timeline entries={section.extra?.entries or dsec.extra?.entries or []} />}}
+  {%- else %}
+    {{<as.list path={path} layout={layout} group={section.extra?.group_by or dsec.extra?.group_by or ("year" if layout == "publications" or layout == "talks" else "none")} types={section.extra?.types or dsec.extra?.types or []} />}}
+  {%- endif %}
+  {%- for sub in section.subsections %}
+  {%- set s = get_section(path=sub | replace(from="." ~ lang ~ ".md", to=".md"), lang=lang, metadata_only=true) %}
+  {%- if not s.extra?.hidden %}
+    <p class="as-subsection"><a href="{{ s.permalink }}">{{ s.title }}</a></p>
+  {%- endif %}
+  {%- endfor %}
+  </div>
+</div>
+{%- endblock content %}

@@ -1,0 +1,72 @@
+# Demo site for the academic-style theme.
+# When you use the theme in your own site, copy the parts you need into your
+# zola.toml and add:  theme = "academic-style"
+
+base_url = "https://example.org"
+title = "Elena Márquez"
+description = "Researcher in machine learning for climate science."
+default_language = "en"
+
+# Required: the theme's stylesheets are Sass files compiled by Zola.
+compile_sass = true
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+
+[markdown]
+bottom_footnotes = true
+smart_punctuation = true
+
+# Second language. Use any code here (fr, de, pt...) and translate content
+# files as _index.fr.md, page.fr.md. English and Spanish interface strings
+# are built in; for other languages add [extra.i18n.<code>] below.
+[languages.es]
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+
+[extra]
+name = "Elena Márquez"
+# Photo: a path inside static/ or a URL. Empty shows a neutral placeholder.
+avatar = ""
+# Spellings of your name to highlight in author lists.
+author_names = ["Elena Márquez", "E. Márquez"]
+
+# "bundled" (Newsreader + Source Sans 3 served by your site) or "system".
+fonts = "bundled"
+
+# Accent colour, light and dark mode.
+accent = "#2e5e4e"
+accent_dark = "#8cc2ac"
+
+# Show untranslated pages in other languages, marked with their language.
+language_fallback = true
+
+show_credits = true
+
+# Links under your photo and in the contact block, in this order.
+social = [
+  { type = "email", url = "mailto:elena@example.org" },
+  { type = "googlescholar", url = "https://scholar.google.com/" },
+  { type = "orcid", url = "https://orcid.org/" },
+  { type = "github", url = "https://github.com/" },
+  { type = "bluesky", url = "https://bsky.app/" },
+  { type = "cv", url = "/cv.pdf" },
+]
+
+# Dates per language follow UTS-35 locales; e.g. use British English:
+# date_locales = { en = "en-GB" }
+
+# Extra links in the menu, per language (sections appear automatically).
+# [extra.menu]
+# en = [{ name = "CV", url = "/cv.pdf" }]
+# es = [{ name = "CV", url = "/cv.pdf" }]
+
+# Optional footer line per language (Markdown).
+[extra.footer]
+en = "Department of Computer Science, Universidad del Valle Central."
+es = "Departamento de Ciencias de la Computación, Universidad del Valle Central."
+
+# Example of adding a language or changing a built-in string:
+# [extra.i18n.fr]
+# interests = "Centres d'intérêt"
+# education = "Formation"

@@ -1,0 +1,45 @@
+{%- extends "base.html" -%}
+{#- Any page: posts, publications, talks, projects. Metadata shown when present:
+    extra.authors, extra.venue, extra.event, extra.location, extra.links,
+    extra.image, extra.bibtex, plus the page date. -#}
+{%- block content %}
+{%- set parent = get_section(path=page.ancestors | last, lang=lang, metadata_only=true) if page.ancestors else false -%}
+<article class="as-article">
+  <div class="as-masthead">
+  <header class="as-wrap as-page-header as-page-header--article">
+    {%- if parent and parent.relative_path is not starting_with(pat="_index") %}
+    <p class="as-back"><a href="{{ parent.permalink }}">{{<as.icon name="arrow-left" />}}{{ parent.title }}</a></p>
+    {%- endif %}
+    <h1 class="as-page-header__title">{{ page.title }}</h1>
+    {{<as.authors authors={page.extra?.authors} />}}
+    {%- if page.extra?.venue or page.extra?.event or page.extra?.location or page.date %}
+    <p class="as-article__meta">
+      {%- if page.extra?.venue %}<cite>{{ page.extra.venue }}</cite>{% endif -%}
+      {%- if page.extra?.event %}<cite>{{ page.extra.event }}</cite>{% endif -%}
+      {%- if page.extra?.location %}{% if page.extra?.event or page.extra?.venue %}, {% endif %}{{ page.extra.location }}{% endif -%}
+      {%- if page.date %}{% if page.extra?.venue or page.extra?.event or page.extra?.location %}. {% endif %}{{<as.date value={page.date} style={"year" if page.extra?.venue else "day"} />}}{% endif -%}
+      {%- if page.extra?.note %} <span class="as-note">{{ page.extra.note }}</span>{% endif -%}
+      {%- if page.extra?.show_reading_time %}. {{ page.reading_time }} {{<as.t key="minutes_read" />}}{% endif -%}
+    </p>
+    {%- endif %}
+    {%- if page.description and not page.extra?.venue %}<p class="as-page-header__lead">{{ page.description }}</p>{% endif %}
+    {{<as.links links={page.extra?.links} class="as-links--article" />}}
+  </header>
+  </div>
+  <div class="as-wrap as-page-body">
+  {%- if page.extra?.image %}
+  <img class="as-article__image" src="{{ page.extra.image if page.extra.image is starting_with(pat="http") else get_url(path=page.extra.image) }}" alt="{{ page.extra?.image_alt or "" }}">
+  {%- endif %}
+  <div class="as-prose">{{ page.content | safe }}</div>
+  {%- if page.extra?.bibtex %}
+  <section class="as-cite">
+    <h2 class="as-cite__title">{{<as.t key="cite" />}}</h2>
+    <pre class="as-cite__code"><code>{{ page.extra.bibtex | trim }}</code></pre>
+  </section>
+  {%- endif %}
+  {%- if page.updated and page.updated != page.date %}
+  <p class="as-article__updated">{{<as.t key="updated" />}}: {{<as.date value={page.updated} />}}</p>
+  {%- endif %}
+  </div>
+</article>
+{%- endblock content %}

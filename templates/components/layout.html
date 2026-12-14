@@ -1,0 +1,51 @@
+{#- Site chrome: navigation, language switcher, footer. -#}
+
+{% component as.nav(current_path: string = "/", @lang, @config) -%}
+{%- set droot = get_section(path="_index.md", lang=config.default_language) -%}
+<ul class="as-nav__list">
+  {%- for sub in droot.subsections %}
+  {%- set dsec = get_section(path=sub, lang=config.default_language, metadata_only=true) %}
+  {%- if dsec.extra?.in_nav != false and not dsec.extra?.hidden %}
+  {%- set sec = get_section(path=sub, lang=lang, metadata_only=true, allow_missing=true) %}
+  {%- if sec %}
+  {%- set here = current_path is starting_with(pat=sec.path) %}
+  <li><a href="{{ sec.permalink }}"{% if here %} aria-current="page"{% endif %}>{{ sec.extra?.nav_title or sec.title }}</a></li>
+  {%- endif %}
+  {%- endif %}
+  {%- endfor %}
+  {%- for item in config.extra.menu?[lang] or [] %}
+  <li><a href="{{ item.url }}">{{ item.name }}</a></li>
+  {%- endfor %}
+</ul>
+{%- endcomponent as.nav %}
+
+{#- Links to the same page in the other languages. `translations` is
+    page.translations or section.translations. Languages without a
+    translation of this page link to their home page. -#}
+{% component as.lang_switch(translations = [], @lang, @config) -%}
+{%- set droot = get_section(path="_index.md", lang=config.default_language, metadata_only=true) -%}
+{%- set homes = droot.translations -%}
+{%- if homes | length > 1 -%}
+<ul class="as-langs" aria-label="{{<as.t key="language" />}}">
+  {%- for home in homes %}
+  {%- if home.lang != lang %}
+  {%- set match = [t for t in translations if t.lang == home.lang] %}
+  <li><a href="{{ match[0].permalink if match else home.permalink }}" lang="{{ home.lang }}" hreflang="{{ home.lang }}">{{<as.lang_name code={home.lang} />}}</a></li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endif -%}
+{%- endcomponent as.lang_switch %}
+
+{% component as.footer(@lang, @config) -%}
+{%- set name = config.extra.name or config.title -%}
+<footer class="as-footer">
+  <div class="as-wrap as-footer__inner">
+    <p>© {{ now() | date(format="%Y") }} {{ name }}</p>
+    {%- if config.extra.footer?[lang] %}<p>{{ config.extra.footer[lang] | markdown(inline=true) | safe }}</p>{% endif %}
+    {%- if config.extra.show_credits != false %}
+    <p class="as-footer__credits">{{<as.t key="built_with" />}} <a href="https://www.getzola.org">Zola</a> {{<as.t key="and" />}} <a href="https://github.com/ivannpy/academic-style">academic-style</a></p>
+    {%- endif %}
+  </div>
+</footer>
+{%- endcomponent as.footer %}

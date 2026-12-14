@@ -1,0 +1,59 @@
+name = "academic-style"
+description = "A bilingual, modular theme for academic personal sites: profile, publications, talks, teaching, projects and posts. No JavaScript."
+tags = ["academic", "personal", "portfolio", "publications", "multilingual", "no-js"]
+license = "MIT"
+homepage = "https://github.com/ivannpy/academic-style"
+min_version = "0.23.6"
+demo = "https://i-reyes.com"
+
+[author]
+name = "ivannpy"
+homepage = "https://github.com/ivannpy"
+
+# ---------------------------------------------------------------------------
+# Defaults for every option the theme reads. Your site's zola.toml [extra]
+# is merged on top of this, table by table, so you only write what changes.
+# ---------------------------------------------------------------------------
+[extra]
+# Your name as shown in the header, the profile and the footer.
+name = ""
+# Path (inside static/) or URL of your photo. Empty: a neutral placeholder.
+avatar = ""
+# Spellings of your name to highlight in author lists, e.g. ["A. Lovelace", "Ada Lovelace"].
+author_names = []
+
+# "bundled" serves Newsreader + Source Sans 3 from your own site.
+# "system" uses the fonts already installed on the reader's device.
+fonts = "bundled"
+
+# Accent colour for links and details, for light and dark mode.
+accent = "#2e5e4e"
+accent_dark = "#8cc2ac"
+
+# In a non-default language, show default-language pages that have no
+# translation yet (marked with the original language) instead of hiding them.
+language_fallback = true
+
+# Show "Built with Zola and academic-style" in the footer.
+show_credits = true
+
+# Social and profile links, in display order. `type` picks the icon and
+# label: email, github, gitlab, codeberg, orcid, googlescholar, researchgate,
+# semanticscholar, arxiv, dblp, linkedin, bluesky, mastodon, x, youtube,
+# huggingface, kaggle, zenodo, osf, stackoverflow, inspire, zotero, figshare,
+# threads, instagram, website, cv, rss. Any other type uses a link icon.
+social = []
+
+# Locale used to format dates per language (UTS-35 locale ids), for example
+# { en = "en-GB" }. A language missing here uses its own code.
+date_locales = {}
+
+# Native names for the language switcher are built in for common languages;
+# add or override them here, e.g. { ca = "Català" }.
+language_names = {}
+
+# Interface strings are built in for English and Spanish. To add a language
+# or change a string, add a table in your zola.toml, e.g.
+#   [extra.i18n.fr]
+#   interests = "Centres d'intérêt"
+# Keys missing in a language fall back to English. See README for all keys.

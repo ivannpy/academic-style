@@ -1,0 +1,169 @@
+{#- Interface strings and language helpers.
+
+    as.t: translated interface string. Order of lookup:
+      1. config.extra.i18n.<lang>.<key>   (your overrides or extra languages)
+      2. built-in strings for <lang>      (English and Spanish ship with the theme)
+      3. config.extra.i18n.en.<key>, then built-in English
+      4. the key itself
+-#}
+{% component as.t(key: string, @lang, @config) -%}
+{%- set builtin = {
+  "en": {
+    "skip_to_content": "Skip to content",
+    "main_menu": "Main menu",
+    "language": "Language",
+    "interests": "Interests",
+    "education": "Education",
+    "news": "News",
+    "contact": "Contact",
+    "see_all": "See all",
+    "read_more": "Read more",
+    "back_to": "Back to",
+    "present": "present",
+    "featured": "Selected",
+    "abstract": "Abstract",
+    "cite": "Cite",
+    "bibtex": "BibTeX",
+    "minutes_read": "min read",
+    "updated": "Updated",
+    "published": "Published",
+    "original_language": "Original language",
+    "not_found_title": "Page not found",
+    "not_found_text": "The address may have changed or the page may have been removed.",
+    "go_home": "Go to the home page",
+    "built_with": "Built with",
+    "and": "and",
+    "email": "Email",
+    "links": "Links",
+    "no_items": "Nothing here yet.",
+    "link_pdf": "PDF",
+    "link_code": "Code",
+    "link_slides": "Slides",
+    "link_video": "Video",
+    "link_poster": "Poster",
+    "link_dataset": "Data",
+    "link_doi": "DOI",
+    "link_arxiv": "arXiv",
+    "link_project": "Project page",
+    "link_website": "Website",
+    "link_blog": "Blog post",
+    "link_cv": "CV",
+    "link_rss": "RSS",
+    "link_email": "Email",
+    "link_linkedin": "LinkedIn",
+    "link_googlescholar": "Google Scholar",
+    "link_orcid": "ORCID",
+    "link_github": "GitHub",
+    "link_gitlab": "GitLab",
+    "link_codeberg": "Codeberg",
+    "link_researchgate": "ResearchGate",
+    "link_semanticscholar": "Semantic Scholar",
+    "link_dblp": "dblp",
+    "link_bluesky": "Bluesky",
+    "link_mastodon": "Mastodon",
+    "link_x": "X",
+    "link_youtube": "YouTube",
+    "link_huggingface": "Hugging Face",
+    "link_kaggle": "Kaggle",
+    "link_zenodo": "Zenodo",
+    "link_osf": "OSF",
+    "link_stackoverflow": "Stack Overflow",
+    "link_inspire": "INSPIRE",
+    "link_zotero": "Zotero",
+    "link_figshare": "Figshare",
+    "link_threads": "Threads",
+    "link_instagram": "Instagram",
+    "type_journal": "Journal articles",
+    "type_conference": "Conference papers",
+    "type_workshop": "Workshop papers",
+    "type_preprint": "Preprints",
+    "type_thesis": "Theses",
+    "type_book": "Books and chapters",
+    "type_other": "Other"
+  },
+  "es": {
+    "skip_to_content": "Saltar al contenido",
+    "main_menu": "Menú principal",
+    "language": "Idioma",
+    "interests": "Intereses",
+    "education": "Formación",
+    "news": "Novedades",
+    "contact": "Contacto",
+    "see_all": "Ver todo",
+    "read_more": "Leer más",
+    "back_to": "Volver a",
+    "present": "actualidad",
+    "featured": "Selección",
+    "abstract": "Resumen",
+    "cite": "Citar",
+    "bibtex": "BibTeX",
+    "minutes_read": "min de lectura",
+    "updated": "Actualizado",
+    "published": "Publicado",
+    "original_language": "Idioma original",
+    "not_found_title": "Página no encontrada",
+    "not_found_text": "Es posible que la dirección haya cambiado o que la página ya no exista.",
+    "go_home": "Ir a la página de inicio",
+    "built_with": "Hecho con",
+    "and": "y",
+    "email": "Correo",
+    "links": "Enlaces",
+    "no_items": "Aún no hay nada aquí.",
+    "link_pdf": "PDF",
+    "link_code": "Código",
+    "link_slides": "Diapositivas",
+    "link_video": "Video",
+    "link_poster": "Póster",
+    "link_dataset": "Datos",
+    "link_doi": "DOI",
+    "link_arxiv": "arXiv",
+    "link_project": "Página del proyecto",
+    "link_website": "Sitio web",
+    "link_blog": "Entrada de blog",
+    "link_cv": "CV",
+    "link_rss": "RSS",
+    "link_email": "Correo",
+    "type_journal": "Artículos en revistas",
+    "type_conference": "Artículos en congresos",
+    "type_workshop": "Artículos en talleres",
+    "type_preprint": "Preprints",
+    "type_thesis": "Tesis",
+    "type_book": "Libros y capítulos",
+    "type_other": "Otros"
+  }
+} -%}
+{{- config.extra.i18n?[lang]?[key] or builtin?[lang]?[key] or config.extra.i18n?.en?[key] or builtin.en?[key] or key -}}
+{%- endcomponent as.t %}
+
+{#- as.lang_name: native name of a language code. -#}
+{% component as.lang_name(code: string, @config) -%}
+{%- set names = {
+    "en": "English",
+    "es": "Español",
+    "fr": "Français",
+    "de": "Deutsch",
+    "pt": "Português",
+    "it": "Italiano",
+    "ca": "Català",
+    "nl": "Nederlands",
+    "pl": "Polski",
+    "sv": "Svenska",
+    "ja": "日本語",
+    "zh": "中文",
+    "ko": "한국어",
+    "ru": "Русский",
+    "ar": "العربية",
+    "he": "עברית",
+    "eu": "Euskara",
+    "gl": "Galego"
+  } -%}
+{{- config.extra.language_names?[code] or names?[code] or code | upper -}}
+{%- endcomponent as.lang_name %}
+
+{#- as.date: a date formatted for the current language.
+    style: "year" (2026), "month" (March 2026), "day" (14 March 2026). -#}
+{% component as.date(value, style: string = "day", @lang, @config) -%}
+{%- set locale = config.extra.date_locales?[lang] or lang -%}
+{%- set patterns = {"year": "y", "month": "MMMM y", "day": "d MMMM y", "short": "MMM y"} -%}
+<time datetime="{{ value | date(format="%Y-%m-%d") }}">{{ value | date(format=patterns[style], locale=locale) }}</time>
+{%- endcomponent as.date %}

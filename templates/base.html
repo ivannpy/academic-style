@@ -1,0 +1,81 @@
+{#- Base layout. Every other template extends this one.
+    Blocks you can override from your site (templates/base.html with
+    {% extends "academic-style/templates/base.html" %}):
+      head_extra   extra tags at the end of <head> (e.g. KaTeX, analytics)
+      header       the whole site header
+      content      the page body
+      footer       the site footer
+      body_extra   extra tags at the end of <body>
+-#}
+{%- set item = page if page is defined else (section if section is defined else false) -%}
+{%- set site_name = config.extra.name or config.title or "" -%}
+{%- set doc_title = item.title if item and item.title and not (section is defined and section.relative_path is starting_with(pat="_index")) else "" -%}
+{%- set description = (item.description if item and item.description else "") or config.description or "" -%}
+{%- set translations = item.translations if item else [] -%}
+{%- set accent = config.extra.accent or "#2e5e4e" -%}
+{%- set accent_dark = config.extra.accent_dark or "#8cc2ac" -%}
+{%- set home_url = get_url(path="@/_index.md", lang=lang) -%}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ text_direction(lang=lang) }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% if doc_title %}{{ doc_title }} | {% endif %}{{ site_name }}{% endblock title %}</title>
+  {%- if description %}
+  <meta name="description" content="{{ description }}">
+  {%- endif %}
+  <meta name="generator" content="Zola {{ zola_version }}">
+  {%- if current_url is defined %}
+  <link rel="canonical" href="{{ current_url }}">
+  <meta property="og:url" content="{{ current_url }}">
+  {%- endif %}
+  <meta property="og:type" content="{% if page is defined %}article{% else %}website{% endif %}">
+  <meta property="og:title" content="{% if doc_title %}{{ doc_title }}{% else %}{{ site_name }}{% endif %}">
+  <meta property="og:site_name" content="{{ site_name }}">
+  {%- if description %}
+  <meta property="og:description" content="{{ description }}">
+  {%- endif %}
+  {%- if config.extra.avatar %}
+  <meta property="og:image" content="{{ config.extra.avatar if config.extra.avatar is starting_with(pat="http") else get_url(path=config.extra.avatar) }}">
+  {%- endif %}
+  {%- for t in translations %}
+  <link rel="alternate" hreflang="{{ t.lang }}" href="{{ t.permalink }}">
+  {%- endfor %}
+  {%- if config.generate_feeds and config.feed_filenames %}
+  <link rel="alternate" type="application/atom+xml" title="{{ site_name }}" href="{{ get_url(path=config.feed_filenames[0], lang=lang, trailing_slash=false) }}">
+  {%- endif %}
+  {%- if config.extra.favicon %}
+  <link rel="icon" href="{{ get_url(path=config.extra.favicon) }}">
+  {%- else %}
+  <link rel="icon" href="{{ get_url(path="academic-style/favicon.svg") }}" type="image/svg+xml">
+  {%- endif %}
+  {%- if config.extra.fonts != "system" %}
+  <link rel="preload" href="{{ get_url(path="academic-style/fonts/source-sans-3-latin-wght-normal.woff2") }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ get_url(path="academic-style-fonts.css", cachebust=true) }}">
+  {%- endif %}
+  <link rel="stylesheet" href="{{ get_url(path="academic-style.css", cachebust=true) }}">
+  <style>:root{--as-accent:{{ accent }}}@media (prefers-color-scheme:dark){:root{--as-accent:{{ accent_dark }}}}</style>
+  {%- block head_extra %}{% endblock head_extra %}
+</head>
+<body class="{% block body_class %}{% endblock body_class %}">
+  <a class="as-skip" href="#main">{{<as.t key="skip_to_content" />}}</a>
+  {%- block header %}
+  <header class="as-header">
+    <div class="as-wrap as-header__inner">
+      <a class="as-header__name" href="{{ home_url }}">{{ site_name }}</a>
+      <nav class="as-nav" aria-label="{{<as.t key="main_menu" />}}">
+        {{<as.nav current_path={current_path or "/"} />}}
+      </nav>
+      {{<as.lang_switch translations={translations} />}}
+    </div>
+  </header>
+  {%- endblock header %}
+  <main id="main" class="as-main">
+    {%- block content %}{% endblock content %}
+  </main>
+  {%- block footer %}
+  {{<as.footer />}}
+  {%- endblock footer %}
+  {%- block body_extra %}{% endblock body_extra %}
+</body>
+</html>

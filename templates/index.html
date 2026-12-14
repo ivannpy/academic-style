@@ -1,0 +1,27 @@
+{%- extends "base.html" -%}
+{#- Home page: renders the blocks listed in the front matter of content/_index.md
+    (and content/_index.<lang>.md). See templates/components/blocks.html. -#}
+{%- block body_class %}as-home{% endblock body_class -%}
+{%- block content %}
+{%- set dhome = get_section(path="_index.md", lang=config.default_language) -%}
+{%- set blocks = section.extra?.blocks or dhome.extra?.blocks or [{"type": "profile"}] -%}
+{%- for block in blocks %}
+{%- if block.type == "profile" %}
+<div class="as-masthead">
+  <div class="as-wrap">{{<as.block_profile home={section} block={block} />}}</div>
+</div>
+{%- else %}
+<div class="as-wrap">
+  {%- if block.type == "news" %}
+  {{<as.block_news home={section} block={block} />}}
+  {%- elif block.type == "section" %}
+  {{<as.block_section block={block} />}}
+  {%- elif block.type == "text" %}
+  {{<as.block_text block={block} />}}
+  {%- elif block.type == "contact" %}
+  {{<as.block_contact home={section} block={block} />}}
+  {%- endif %}
+</div>
+{%- endif %}
+{%- endfor %}
+{%- endblock content %}

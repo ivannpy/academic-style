@@ -199,6 +199,10 @@ Leave `end` out for something ongoing ("2021–present").
 `zenodo`, `osf`, `stackoverflow`, `inspire`, `zotero`, `figshare`, `threads`,
 `instagram`. Add `label` to override the text and `icon` to use another icon.
 
+The `email` icon can point at any URL, not only `mailto:`. With
+`url = "/contact"`, for example a server redirect to `mailto:`, the address
+stays out of the HTML.
+
 `url` can also differ per language, for example a CV in each language:
 
 ```toml
@@ -268,9 +272,12 @@ feed, the browser tab shows only its title, and the language switch only offers
 its own translations. The rest of your site still links to it from the
 section's list. `footer = "..."` (Markdown) adds a line to its footer.
 
-An author with `email` is a corresponding author: the name gets a † and a line
-under the affiliations gives the address as a mail link ("Corresponding
-author: you@example.org"). Several authors can have one.
+An author with `email` or `contact` is a corresponding author, marked with †.
+With `email`, the line under the affiliations shows the address as a `mailto:`
+link. With `contact` (a URL, or one per language), it shows the author's name
+linked to that URL, and the address never appears in the HTML. Point it, for
+example, at a server redirect to `mailto:` so that scrapers reading the HTML
+don't find it. If both are set, `contact` wins.
 
 Authors can also be plain strings, as in the publications list. Each language
 is a separate file, so the page can be translated like any other.

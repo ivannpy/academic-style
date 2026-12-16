@@ -10,6 +10,7 @@
       { name = "Ada Lovelace", url = "https://...", affiliations = [1], star = true,
         email = "ada@example.org" },       # corresponding author, marked with †
       { name = "Alan Turing", affiliations = [1, 2], star = true },
+      { name = "Grace Hopper", contact = "/contact" },   # corresponding author; the address stays out of the HTML
     ]
     affiliations = [
       { name = "University A", url = "https://..." },
@@ -51,7 +52,7 @@
 {%- set x = page.extra -%}
 {%- set me = config.extra.author_names or [] -%}
 {%- set affs = x?.affiliations or [] -%}
-{%- set emails = [au.email for au in (x?.authors or []) if au is not string and au?.email] -%}
+{%- set corresponding = [au for au in (x?.authors or []) if au is not string and (au?.email or au?.contact)] -%}
 <article class="as-paper">
   <div class="as-masthead">
     <header class="as-wrap as-paper__header">
@@ -65,10 +66,10 @@
           {%- if a is not string and a.url %}<a href="{{ a.url }}"{% if name in me %} class="as-me"{% endif %}>{{ name }}</a>
           {%- elif name in me %}<span class="as-me">{{ name }}</span>
           {%- else %}{{ name }}{% endif -%}
-          {%- if a is not string and (a.affiliations or a.star or a.email) %}<sup>
+          {%- if a is not string and (a.affiliations or a.star or a.email or a.contact) %}<sup>
             {%- if a.affiliations and affs | length > 1 %}{{ a.affiliations | join(sep=",") }}{% endif -%}
             {%- if a.star %}*{% endif -%}
-            {%- if a.email %}†{% endif -%}
+            {%- if a.email or a.contact %}†{% endif -%}
           </sup>{% endif -%}
         </li>
         {%- endfor %}
@@ -86,9 +87,13 @@
       </ul>
       {%- endif %}
       {%- if x?.star %}<p class="as-paper__note"><sup>*</sup>{{ x.star }}</p>{% endif %}
-      {%- if emails %}
-      <p class="as-paper__note"><sup>†</sup>{{<as.t key={"corresponding_authors" if emails | length > 1 else "corresponding_author"} />}}:
-        {% for e in emails %}<a href="mailto:{{ e }}">{{ e }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      {%- if corresponding %}
+      <p class="as-paper__note"><sup>†</sup>{{<as.t key={"corresponding_authors" if corresponding | length > 1 else "corresponding_author"} />}}:
+        {% for au in corresponding -%}
+          {%- if au.contact %}{% set href %}{{<as.href url={au.contact} />}}{% endset %}<a href="{{ href }}">{{ au.name }}</a>
+          {%- else %}<a href="mailto:{{ au.email }}">{{ au.email }}</a>{% endif -%}
+          {%- if not loop.last %}, {% endif %}
+        {%- endfor %}</p>
       {%- endif %}
 
       {%- if x?.venue %}

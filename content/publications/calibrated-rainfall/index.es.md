@@ -10,7 +10,7 @@ authors = [
   { name = "Elena Márquez", url = "https://example.org", affiliations = [1], star = true, email = "elena@example.org" },
   { name = "Tomás Rivas", affiliations = [1], star = true },
   { name = "Ana Beltrán", affiliations = [2] },
-  { name = "Jorge L. Cruz", affiliations = [1, 2] },
+  { name = "Jorge L. Cruz", affiliations = [1, 2], contact = "https://example.org/contact" },
 ]
 affiliations = [
   { name = "Universidad del Valle Central", url = "https://example.org" },

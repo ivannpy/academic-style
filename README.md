@@ -244,7 +244,8 @@ path = "my-paper"            # example.org/my-paper/
 
 [extra]
 authors = [
-  { name = "Your Name", url = "https://...", affiliations = [1], star = true },
+  { name = "Your Name", url = "https://...", affiliations = [1], star = true,
+    email = "you@example.org" },   # corresponding author
   { name = "Co-author", affiliations = [1, 2], star = true },
 ]
 affiliations = [
@@ -266,6 +267,10 @@ The page looks like a site of its own: it has no site name, menu, back link or
 feed, the browser tab shows only its title, and the language switch only offers
 its own translations. The rest of your site still links to it from the
 section's list. `footer = "..."` (Markdown) adds a line to its footer.
+
+An author with `email` is a corresponding author: the name gets a † and a line
+under the affiliations gives the address as a mail link ("Corresponding
+author: you@example.org"). Several authors can have one.
 
 Authors can also be plain strings, as in the publications list. Each language
 is a separate file, so the page can be translated like any other.

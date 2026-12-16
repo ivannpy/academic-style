@@ -7,7 +7,7 @@ path = "calibrated-rainfall"     # served at example.org/calibrated-rainfall/
 
 [extra]
 authors = [
-  { name = "Elena Márquez", url = "https://example.org", affiliations = [1], star = true },
+  { name = "Elena Márquez", url = "https://example.org", affiliations = [1], star = true, email = "elena@example.org" },
   { name = "Tomás Rivas", affiliations = [1], star = true },
   { name = "Ana Beltrán", affiliations = [2] },
   { name = "Jorge L. Cruz", affiliations = [1, 2] },

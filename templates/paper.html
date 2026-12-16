@@ -7,7 +7,8 @@
 
     [extra]
     authors = [
-      { name = "Ada Lovelace", url = "https://...", affiliations = [1], star = true },
+      { name = "Ada Lovelace", url = "https://...", affiliations = [1], star = true,
+        email = "ada@example.org" },       # corresponding author, marked with †
       { name = "Alan Turing", affiliations = [1, 2], star = true },
     ]
     affiliations = [
@@ -50,6 +51,7 @@
 {%- set x = page.extra -%}
 {%- set me = config.extra.author_names or [] -%}
 {%- set affs = x?.affiliations or [] -%}
+{%- set emails = [au.email for au in (x?.authors or []) if au is not string and au?.email] -%}
 <article class="as-paper">
   <div class="as-masthead">
     <header class="as-wrap as-paper__header">
@@ -63,9 +65,10 @@
           {%- if a is not string and a.url %}<a href="{{ a.url }}"{% if name in me %} class="as-me"{% endif %}>{{ name }}</a>
           {%- elif name in me %}<span class="as-me">{{ name }}</span>
           {%- else %}{{ name }}{% endif -%}
-          {%- if a is not string and (a.affiliations or a.star) %}<sup>
+          {%- if a is not string and (a.affiliations or a.star or a.email) %}<sup>
             {%- if a.affiliations and affs | length > 1 %}{{ a.affiliations | join(sep=",") }}{% endif -%}
             {%- if a.star %}*{% endif -%}
+            {%- if a.email %}†{% endif -%}
           </sup>{% endif -%}
         </li>
         {%- endfor %}
@@ -82,7 +85,11 @@
         {%- endfor %}
       </ul>
       {%- endif %}
-      {%- if x?.star %}<p class="as-paper__star"><sup>*</sup>{{ x.star }}</p>{% endif %}
+      {%- if x?.star %}<p class="as-paper__note"><sup>*</sup>{{ x.star }}</p>{% endif %}
+      {%- if emails %}
+      <p class="as-paper__note"><sup>†</sup>{{<as.t key={"corresponding_authors" if emails | length > 1 else "corresponding_author"} />}}:
+        {% for e in emails %}<a href="mailto:{{ e }}">{{ e }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+      {%- endif %}
 
       {%- if x?.venue %}
       {%- set venue = x.venue if x.venue is string else x.venue.name %}

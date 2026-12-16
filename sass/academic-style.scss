@@ -867,11 +867,15 @@ mtd:last-child { padding-right: 0; }
   a:hover { color: var(--as-accent); }
 }
 
-.as-paper__star {
+// Notes under the affiliations: equal contribution (*), corresponding author (†).
+.as-paper__note {
   margin-top: 0.35rem;
   color: var(--as-muted);
   font-size: 0.9rem;
   sup { margin-right: 0.1em; }
+  a { color: inherit; text-decoration-color: var(--as-rule); }
+  a:hover { color: var(--as-accent); }
+  + .as-paper__note { margin-top: 0.1rem; }
 }
 
 .as-paper__venue {

@@ -10,7 +10,10 @@
       { name = "Ada Lovelace", url = "https://...", affiliations = [1], star = true },
       { name = "Alan Turing", affiliations = [1, 2], star = true },
     ]
-    affiliations = ["University A", "Institute B"]
+    affiliations = [
+      { name = "University A", url = "https://..." },
+      "Institute B",                       # a plain string has no link
+    ]
     star = "Equal contribution"            # meaning of the * after a name
     venue = "NeurIPS 2026"                 # or { name = "...", url = "..." }
     links = [{ type = "pdf", url = "..." }, { type = "code", url = "..." }]
@@ -72,7 +75,10 @@
       {%- if affs %}
       <ul class="as-paper__affiliations">
         {%- for aff in affs %}
-        <li>{% if affs | length > 1 %}<sup>{{ loop.index }}</sup>{% endif %}{{ aff }}</li>
+        {%- set aff_name = aff if aff is string else aff.name %}
+        <li>{% if affs | length > 1 %}<sup>{{ loop.index }}</sup>{% endif %}
+          {%- if aff is not string and aff.url %}<a href="{{ aff.url }}">{{ aff_name }}</a>{% else %}{{ aff_name }}{% endif -%}
+        </li>
         {%- endfor %}
       </ul>
       {%- endif %}

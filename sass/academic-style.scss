@@ -863,6 +863,8 @@ mtd:last-child { padding-right: 0; }
   color: var(--as-muted);
   font-size: 0.98rem;
   sup { font-size: 0.7em; margin-right: 0.15em; }
+  a { color: inherit; text-decoration-color: var(--as-rule); }
+  a:hover { color: var(--as-accent); }
 }
 
 .as-paper__star {

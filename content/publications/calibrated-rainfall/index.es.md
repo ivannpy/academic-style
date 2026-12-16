@@ -12,7 +12,10 @@ authors = [
   { name = "Ana Beltrán", affiliations = [2] },
   { name = "Jorge L. Cruz", affiliations = [1, 2] },
 ]
-affiliations = ["Universidad del Valle Central", "Instituto Politécnico del Norte"]
+affiliations = [
+  { name = "Universidad del Valle Central", url = "https://example.org" },
+  "Instituto Politécnico del Norte",
+]
 star = "Contribución igual"
 venue = { name = "NeurIPS 2026", url = "https://neurips.cc" }
 venue_short = "NeurIPS 2026"

@@ -247,7 +247,10 @@ authors = [
   { name = "Your Name", url = "https://...", affiliations = [1], star = true },
   { name = "Co-author", affiliations = [1, 2], star = true },
 ]
-affiliations = ["University A", "Institute B"]
+affiliations = [
+  { name = "University A", url = "https://..." },
+  "Institute B",               # or a plain string, without a link
+]
 star = "Equal contribution"
 venue = { name = "NeurIPS 2026", url = "https://neurips.cc" }   # or a plain string
 links = [ { type = "pdf", url = "..." }, { type = "code", url = "..." } ]
